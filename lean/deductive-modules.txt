@@ -1,0 +1,26 @@
+# September deductive proofs. Dependencies are resolved by the runner.
+FloodGraphFoundation
+FloodOrbitQuotient
+FloodCyclicGraph
+FloodQuotientProjectors
+FloodGraphProjectors
+FloodCharacterBlocks
+FloodCharacterSpectrum
+FloodLabelMatching
+FloodLabelMatchingBridge
+FloodDoubleTriangle
+FloodNewF1
+FloodNewEmpty
+FloodNewEmptySingleton
+FloodNewEmptyPhases
+FloodNewCell29
+FloodNewP1
+FloodNewP1Pairs
+FloodNewP1Hub
+FloodNewFlags
+FloodNewSkeleton
+FloodNewPrismProfiles
+FloodT27Arithmetic
+FloodT27Matrices
+FloodT27PositiveBlocks
+FloodT27SamePart

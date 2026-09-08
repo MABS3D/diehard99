@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "Per citare o riutilizzare questi file, attribuire il progetto ad Andrea Marchello."
+type: software
+title: "Diehard99: formalizzazioni Lean"
+repository-code: "https://github.com/MABS3D/diehard99"
+authors:
+  - family-names: "Marchello"
+    given-names: "Andrea"
+version: "0.1.0"
+date-released: "2026-09-08"
+abstract: "Formalizzazioni Lean parziali relative al grafo fortemente regolare di parametri (99, 14, 1, 2) e ai suoi possibili automorfismi."
