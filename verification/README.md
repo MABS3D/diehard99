@@ -1,21 +1,47 @@
-# Verifica archiviata
+# Verification
 
-`summary.txt` e `source-sha256.json` sono copie dell'esito prodotto dal
-runner sul progetto originale. Prima dell'esportazione sono stati
-ricontrollati i digest di tutte le 25 sorgenti elencate: coincidono con
-le copie in `lean/`. I 37 moduli storici non fanno parte di quell'audit.
+The archived [result](summary.txt) and [SHA-256 hashes](source-sha256.json)
+cover **25 Lean modules**: 516 declarations, including 450 theorem
+declarations with generated auxiliaries. The 37 historical modules are
+outside this audit. Only `propext`, `Classical.choice` and `Quot.sound`
+are used.
 
-Le nuove esecuzioni del runner scrivono in
-`work/lean-formalization/logs/`, senza sovrascrivere questa registrazione.
-I file generati, le cache, gli oggetti compilati e i log intermedi non
-sono inclusi nel repository.
+## Setup
 
-Sono inclusi i rapporti storici `agent-reports/nearstar-spectral.md`,
-`agent-reports/nearstar-integrality.md` e i dati `t6_cells.json`, citati
-dalle note. Sono materiale di contesto e non dipendenze del runner.
+Requires Git, Python 3 and Elan, with `lean` and `lake` on PATH.
+Prepare a separate Mathlib workspace:
 
-Il PDF storico `t27-structure-2026-08-01.pdf`, richiamato come provenienza
-dalla nota su `t = 27`, resta fuori da questa esportazione. La nota
-identifica esplicitamente questa esclusione senza un collegamento locale
-inesistente. Il registro di copertura documenta separatamente i
-collegamenti matematici ancora non formalizzati.
+```sh
+mkdir -p "$HOME/diehard99-mathlib"
+cd "$HOME/diehard99-mathlib"
+printf '%s\n' 'leanprover/lean4:v4.32.2' > lean-toolchain
+cat > lakefile.toml <<'EOF'
+name = "diehard99_mathlib"
+version = "0.1.0"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "905b95818eb32af7874a58b427f50c1711a5e96c"
+EOF
+lake update
+lake exe cache get
+```
+
+This pins Lean **4.32.2** and the Mathlib revision used in the archived
+verification. From the repository root, run:
+
+```sh
+MATHLIB_PROJECT="$HOME/diehard99-mathlib" python3 scripts/check_lean_deductive.py
+```
+
+The runner checks the [module manifest](../lean/deductive-modules.txt)
+and axiom dependencies. It does not run the historical enumerations.
+New results go to `work/lean-formalization/logs/`; this archive is preserved.
+
+## Supporting material
+
+The two `agent-reports/nearstar-*.md` reports and `t6_cells.json` provide
+historical context, not build dependencies. The historical provenance PDF
+`t27-structure-2026-08-01.pdf` is not included. Remaining mathematical and
+formalization gaps are listed in the [coverage ledger](../docs/LEAN-COVERAGE-2026-09-08.md).
