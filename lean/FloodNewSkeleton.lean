@@ -147,6 +147,19 @@ theorem mixed_bipartite_label_card_le_two (G : SimpleGraph P)
       _ = 2 := by simp
   exact hh.trans ht
 
+/-- A matching label with more than two vertices lies in a single part. -/
+private theorem matching_label_subset_one_part (G : SimpleGraph P)
+    (A C S : Finset P) (hsub : S ⊆ A ∪ C)
+    (hedges : ∀ a ∈ A, ∀ c ∈ C, G.Adj a c)
+    (hmatching : ∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S,
+      G.Adj x y → G.Adj x z → y = z) (hsize : 2 < S.card) :
+    S ⊆ A ∨ S ⊆ C := by
+  by_contra! h
+  obtain ⟨c, hc, hcA⟩ := not_subset.mp h.1
+  obtain ⟨a, ha, haC⟩ := not_subset.mp h.2
+  exact hsize.not_ge (mixed_bipartite_label_card_le_two G A C S hsub hedges hmatching a c
+    ha ((mem_union.mp (hsub ha)).resolve_right haC) hc ((mem_union.mp (hsub hc)).resolve_left hcA))
+
 /-- In a K2,3 label, three vertices must be exactly the large part. -/
 theorem k23_three_label_is_large_part (G : SimpleGraph P)
     (A C S : Finset P) (hA : A.card = 2) (hC : C.card = 3)
@@ -155,20 +168,10 @@ theorem k23_three_label_is_large_part (G : SimpleGraph P)
     (hmatching : ∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S,
       G.Adj x y → G.Adj x z → y = z)
     (hS : S.card = 3) : S = C := by
-  have hnotA : ¬ S ⊆ A := by
-    intro hs
-    have hh := card_le_card hs
+  rcases matching_label_subset_one_part G A C S hsub hedges hmatching (by omega) with hs | hs
+  · have := card_le_card hs
     omega
-  obtain ⟨c, hc, hcA⟩ := not_subset.mp hnotA
-  have hcC : c ∈ C := (mem_union.mp (hsub hc)).resolve_left hcA
-  have hsC : S ⊆ C := by
-    intro x hx
-    by_contra hxC
-    have hxA : x ∈ A := (mem_union.mp (hsub hx)).resolve_right hxC
-    have hh := mixed_bipartite_label_card_le_two G A C S hsub hedges hmatching
-      x c hx hxA hc hcC
-    omega
-  exact eq_of_subset_of_card_le hsC (by omega)
+  · exact eq_of_subset_of_card_le hs (by omega)
 
 /-- All matching labels of K2,3 have size at most three. -/
 theorem k23_label_card_le_three (G : SimpleGraph P)
@@ -177,22 +180,9 @@ theorem k23_label_card_le_three (G : SimpleGraph P)
     (hedges : ∀ a ∈ A, ∀ c ∈ C, G.Adj a c)
     (hmatching : ∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S,
       G.Adj x y → G.Adj x z → y = z) : S.card ≤ 3 := by
-  by_contra hn
-  have hnotA : ¬ S ⊆ A := by
-    intro hs
-    have hh := card_le_card hs
-    omega
-  have hnotC : ¬ S ⊆ C := by
-    intro hs
-    have hh := card_le_card hs
-    omega
-  obtain ⟨c, hc, hcA⟩ := not_subset.mp hnotA
-  obtain ⟨a, ha, haC⟩ := not_subset.mp hnotC
-  have hcC := (mem_union.mp (hsub hc)).resolve_left hcA
-  have haA := (mem_union.mp (hsub ha)).resolve_right haC
-  have hh := mixed_bipartite_label_card_le_two G A C S hsub hedges hmatching
-    a c ha haA hc hcC
-  omega
+  by_contra! hsize
+  rcases matching_label_subset_one_part G A C S hsub hedges hmatching (by omega) with hs | hs <;>
+    have := card_le_card hs <;> omega
 
 /-- K2,3 plus an isolated point is impossible under its actual incidence
 counts and the label matching law. `blocks` are precisely the twelve
@@ -244,22 +234,9 @@ theorem k22_label_card_le_two (G : SimpleGraph P)
     (hedges : ∀ a ∈ A, ∀ c ∈ C, G.Adj a c)
     (hmatching : ∀ x ∈ S, ∀ y ∈ S, ∀ z ∈ S,
       G.Adj x y → G.Adj x z → y = z) : S.card ≤ 2 := by
-  by_contra hn
-  have hnotA : ¬ S ⊆ A := by
-    intro hs
-    have hh := card_le_card hs
-    omega
-  have hnotC : ¬ S ⊆ C := by
-    intro hs
-    have hh := card_le_card hs
-    omega
-  obtain ⟨c, hc, hcA⟩ := not_subset.mp hnotA
-  obtain ⟨a, ha, haC⟩ := not_subset.mp hnotC
-  have hcC := (mem_union.mp (hsub hc)).resolve_left hcA
-  have haA := (mem_union.mp (hsub ha)).resolve_right haC
-  have hh := mixed_bipartite_label_card_le_two G A C S hsub hedges hmatching
-    a c ha haA hc hcC
-  omega
+  by_contra! hsize
+  rcases matching_label_subset_one_part G A C S hsub hedges hmatching (by omega) with hs | hs <;>
+    have := card_le_card hs <;> omega
 
 /-- The C4 graph and matching law supply the intersection-size bound;
 the occurrence identities are the explicit remaining SRG boundary. -/

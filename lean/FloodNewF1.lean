@@ -69,17 +69,15 @@ theorem paired_type_count {L : Type*} [DecidableEq L]
   rw [heq]
   simp [Finset.card_product, Nat.mul_comm]
 
-/-- Orthogonality of the normalized sign rows forces every one of the
-four sign types to occur exactly three times among twelve columns. -/
-theorem sign_type_card_three (s : Finset V) (f g : V → ℤ)
-    (hs : s.card = 12)
+omit [DecidableEq V] in
+/-- The four sign types are determined by the two row sums and their product sum. -/
+theorem sign_type_card_identity (s : Finset V) (f g : V → ℤ)
     (hf : ∀ v ∈ s, f v = 1 ∨ f v = -1)
     (hg : ∀ v ∈ s, g v = 1 ∨ g v = -1)
-    (hfs : ∑ v ∈ s, f v = 0)
-    (hgs : ∑ v ∈ s, g v = 0)
-    (hfg : ∑ v ∈ s, f v * g v = 0)
     (a b : ℤ) (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) :
-    (s.filter (fun v => f v = a ∧ g v = b)).card = 3 := by
+    4 * ((s.filter (fun v => f v = a ∧ g v = b)).card : ℤ) =
+      (s.card : ℤ) + a * (∑ v ∈ s, f v) + b * (∑ v ∈ s, g v) +
+        (a * b) * (∑ v ∈ s, f v * g v) := by
   have hp : ∀ v ∈ s,
       (4 : ℤ) * (if f v = a ∧ g v = b then 1 else 0) =
         1 + a * f v + b * g v + (a * b) * (f v * g v) := by
@@ -96,8 +94,22 @@ theorem sign_type_card_three (s : Finset V) (f g : V → ℤ)
   have hind : (∑ v ∈ s, (if f v = a ∧ g v = b then (1 : ℤ) else 0)) =
       ((s.filter (fun v => f v = a ∧ g v = b)).card : ℤ) := by
     simp
-  rw [hind, hfs, hgs, hfg] at hsum
-  simp [hs] at hsum
+  rw [hind] at hsum
+  simpa using hsum
+
+/-- Orthogonality of the normalized sign rows forces every one of the
+four sign types to occur exactly three times among twelve columns. -/
+theorem sign_type_card_three (s : Finset V) (f g : V → ℤ)
+    (hs : s.card = 12)
+    (hf : ∀ v ∈ s, f v = 1 ∨ f v = -1)
+    (hg : ∀ v ∈ s, g v = 1 ∨ g v = -1)
+    (hfs : ∑ v ∈ s, f v = 0)
+    (hgs : ∑ v ∈ s, g v = 0)
+    (hfg : ∑ v ∈ s, f v * g v = 0)
+    (a b : ℤ) (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) :
+    (s.filter (fun v => f v = a ∧ g v = b)).card = 3 := by
+  have h := sign_type_card_identity s f g hf hg a b ha hb
+  rw [hs, hfs, hgs, hfg] at h
   omega
 
 /-- Fibre pairing gives an even contribution from self-matched fibres.

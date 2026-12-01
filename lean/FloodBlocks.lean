@@ -28,7 +28,7 @@ certificate".  Everything below is pure fromBlocks algebra; k and m are kept
 general (k = 6, m = 27 in the application).  No analysis, no sorry, no axioms.
 -/
 
-import Mathlib
+import FloodBlocksN
 
 open Matrix
 
@@ -52,9 +52,10 @@ def J33 (k m : ℕ) : Matrix (Fin k ⊕ Fin m) (Fin k ⊕ Fin m) ℝ :=
 
 variable (M : Matrix (Fin k) (Fin m) ℝ) (D : Matrix (Fin m) (Fin m) ℝ)
 
-/-- Block-resolved form of B² + B − 12·I.  Pure `fromBlocks` algebra:
-`fromBlocks_multiply` for the square, `fromBlocks_one/smul/neg/add` for the
-scalar part, then per-block smul/mul normalization. -/
+private theorem Bmat_zero_skeleton : FloodBlocksN.Bmat 0 M D = Bmat M D := by
+  simp only [FloodBlocksN.Bmat, Bmat, zero_add]
+
+/-- Block-resolved form of B² + B − 12·I.  Specialize the general block expansion to the zero skeleton. -/
 theorem Bmat_expand :
     Bmat M D * Bmat M D + Bmat M D - (12 : ℝ) • 1
       = Matrix.fromBlocks
@@ -62,45 +63,23 @@ theorem Bmat_expand :
           (M * D + (3 : ℝ) • M)
           (D * Mᵀ + (3 : ℝ) • Mᵀ)
           (Mᵀ * M + D * D + D - (12 : ℝ) • 1) := by
-  unfold Bmat
-  rw [sub_eq_add_neg, ← Matrix.fromBlocks_one, Matrix.fromBlocks_smul,
-      Matrix.fromBlocks_neg, Matrix.fromBlocks_multiply, Matrix.fromBlocks_add,
-      Matrix.fromBlocks_add, Matrix.fromBlocks_inj]
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · -- (2I)(2I) + MMᵀ + 2I − 12I = MMᵀ − 6I
-    rw [smul_mul_assoc, one_mul]
-    module
-  · -- (2I)M + MD + M − 0 = MD + 3M
-    rw [Matrix.smul_mul, Matrix.one_mul]
-    simp only [smul_zero, neg_zero, add_zero]
-    module
-  · -- Mᵀ(2I) + DMᵀ + Mᵀ − 0 = DMᵀ + 3Mᵀ
-    rw [Matrix.mul_smul, Matrix.mul_one]
-    simp only [smul_zero, neg_zero, add_zero]
-    module
-  · -- MᵀM + D² + D − 12I  (already in final form)
-    module
+  simpa only [Bmat_zero_skeleton, Matrix.zero_mul, Matrix.mul_zero, smul_zero, zero_add,
+    add_comm ((3 : ℝ) • M), add_comm ((3 : ℝ) • Mᵀ)] using FloodBlocksN.Bmat_expand 0 M D
 
 /-- (1,1) block of hB:  M·Mᵀ = 6·J + 6·I.  (Gram identity of the six cell
 rows: row norms² = 12, pairwise inner products = 6.) -/
 theorem block11
     (hB : Bmat M D * Bmat M D + Bmat M D - (12 : ℝ) • 1 = (6 : ℝ) • J33 k m) :
     M * Mᵀ = (6 : ℝ) • J (Fin k) (Fin k) + (6 : ℝ) • 1 := by
-  rw [Bmat_expand M D] at hB
-  unfold J33 at hB
-  rw [Matrix.fromBlocks_smul, Matrix.fromBlocks_inj] at hB
-  have h := hB.1
-  rw [sub_eq_iff_eq_add] at h
-  exact h
+  simpa only [FloodBlocksN.J, J, Matrix.zero_mul, smul_zero, sub_zero] using
+    FloodBlocksN.block11 0 M D (by rwa [Bmat_zero_skeleton])
 
 /-- (1,2) block of hB:  M·D = 6·J − 3·M   (matrix form of Q2). -/
 theorem block12
     (hB : Bmat M D * Bmat M D + Bmat M D - (12 : ℝ) • 1 = (6 : ℝ) • J33 k m) :
     M * D = (6 : ℝ) • J (Fin k) (Fin m) - (3 : ℝ) • M := by
-  rw [Bmat_expand M D] at hB
-  unfold J33 at hB
-  rw [Matrix.fromBlocks_smul, Matrix.fromBlocks_inj] at hB
-  exact eq_sub_iff_add_eq.mpr hB.2.1
+  simpa only [FloodBlocksN.J, J, Matrix.zero_mul, sub_zero] using
+    FloodBlocksN.block12 0 M D (by rwa [Bmat_zero_skeleton])
 
 /-- (2,1) block of hB:  D·Mᵀ = 6·J − 3·Mᵀ  (transpose companion of block12,
 extracted independently — no symmetry hypothesis needed). -/
@@ -118,13 +97,8 @@ identity — the exact `hquot` consumed by `quotient_gives_G_bound` and
 theorem block22
     (hB : Bmat M D * Bmat M D + Bmat M D - (12 : ℝ) • 1 = (6 : ℝ) • J33 k m) :
     D * D + D = (6 : ℝ) • J (Fin m) (Fin m)
-      + (12 : ℝ) • (1 : Matrix (Fin m) (Fin m) ℝ) - Mᵀ * M := by
-  rw [Bmat_expand M D] at hB
-  unfold J33 at hB
-  rw [Matrix.fromBlocks_smul, Matrix.fromBlocks_inj] at hB
-  have h := hB.2.2.2
-  rw [← h]
-  module
+      + (12 : ℝ) • (1 : Matrix (Fin m) (Fin m) ℝ) - Mᵀ * M :=
+  FloodBlocksN.block22 0 M D (by rwa [Bmat_zero_skeleton])
 
 /-- Top half of the row hypothesis:  M·𝟙 = 12·𝟙₆   (Q3, first equation —
 the exact `hM1` consumed by `alternation_forcing`/`lemma7_from_quotient`). -/
@@ -132,15 +106,8 @@ theorem row_M
     (hrow : Bmat M D *ᵥ Sum.elim (fun _ => (1 : ℝ)) (fun _ => (1 : ℝ))
           = Sum.elim (fun _ => (14 : ℝ)) (fun _ => (14 : ℝ))) :
     M *ᵥ (fun _ => (1 : ℝ)) = (12 : ℝ) • (fun _ => (1 : ℝ)) := by
-  unfold Bmat at hrow
-  rw [Matrix.fromBlocks_mulVec] at hrow
-  funext i
-  have h := congrFun hrow (Sum.inl i)
-  simp only [Sum.elim_inl, Sum.elim_comp_inl, Sum.elim_comp_inr, Pi.add_apply,
-    Matrix.smul_mulVec, Matrix.one_mulVec, Pi.smul_apply, smul_eq_mul,
-    mul_one] at h
-  simp only [Pi.smul_apply, smul_eq_mul, mul_one]
-  linarith
+  simpa only [Matrix.zero_mulVec, sub_zero] using
+    FloodBlocksN.row_M 0 M D (by rwa [Bmat_zero_skeleton])
 
 /-- Bottom half of the row hypothesis:  D·𝟙 = 14·𝟙 − Mᵀ·𝟙₆   (Q3, second
 equation — the exact `hD1` consumed by `alternation_forcing`, with
@@ -149,15 +116,8 @@ theorem row_D
     (hrow : Bmat M D *ᵥ Sum.elim (fun _ => (1 : ℝ)) (fun _ => (1 : ℝ))
           = Sum.elim (fun _ => (14 : ℝ)) (fun _ => (14 : ℝ))) :
     D *ᵥ (fun _ => (1 : ℝ))
-      = (14 : ℝ) • (fun _ => (1 : ℝ)) - Mᵀ *ᵥ (fun _ => (1 : ℝ)) := by
-  unfold Bmat at hrow
-  rw [Matrix.fromBlocks_mulVec] at hrow
-  funext i
-  have h := congrFun hrow (Sum.inr i)
-  simp only [Sum.elim_inr, Sum.elim_comp_inl, Sum.elim_comp_inr,
-    Pi.add_apply] at h
-  simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, mul_one]
-  linarith
+      = (14 : ℝ) • (fun _ => (1 : ℝ)) - Mᵀ *ᵥ (fun _ => (1 : ℝ)) :=
+  FloodBlocksN.row_D 0 M D (by rwa [Bmat_zero_skeleton])
 
 /-- Action of the all-ones block:  J *ᵥ v = ⟨𝟙, v⟩ • 𝟙   (Q4 — the exact `hJ`
 consumed by `quotient_gives_G_bound`; stated for any rectangular shape so it

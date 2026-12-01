@@ -1,0 +1,97 @@
+Diehard99 — Verifica del riordino del 1 dicembre 2026
+leanprover/lean4:v4.32.2
+
+77 sorgenti .lean. 11 sorgenti modificati. 66.035 righe prima, 65.671 dopo.
+Tutti gli 11 file modificati compilano. Tutti i 44 moduli elencati in deductive-modules.txt superano l’audit.
+AXIOM-AUDIT-OK: 7153 declarations (6142 theorems including auxiliaries); only propext, Classical.choice, Quot.sound allowed
+Confronto fra i moduli interessati, comprese le dipendenze condivise
+API-OK: 1422 types (392 exported, 1030 named private), 1207 theorems and 212 definition bodies
+Confronto fra la suite completa e il modulo dei secondi momenti
+API-OK: 3898 types (1980 exported, 1918 named private), 2977 theorems and 882 definition bodies
+Un client con il solo import FloodWLaw risolve tutte e sette le dichiarazioni pubbliche originarie.
+
+73 sorgenti compilati sull’intero albero. I tre moduli t=27 sotto riportati danno gli stessi errori nella copia originale e nella copia successiva al riordino.
+FloodT27DegreeMoments.lean — 9 diagnostici identici. Primo diagnostico 32:2: error: Tactic `apply` failed: could not unify the conclusion of `Finset.sum_congr rfl`
+FloodT27LocalFrame.lean — 43 diagnostici identici. Primo diagnostico 30:4: error(lean.dependsOnNoncomputable): failed to compile definition, consider marking it as 'noncomputable' because it depends on 'Real.instDivInvMonoid', which is 'noncomputable'
+FloodT27QuotientRows.lean — 3 diagnostici identici. Primo diagnostico 85:37: error: unsolved goals
+FloodPrism.lean — la prova enumerativa originale esaurisce lo stack. Il secondo tentativo con stack ampliato è stato interrotto per il consumo di memoria.
+Picco di memoria residente 21.6 GiB. Swap del processo al momento dell’interruzione 6.9 GiB.
+
+Esito per sorgente, seguito dallo SHA-256 dei byte verificati.
+COMPILED               FloodA21.lean                                  cde75bc1579b508cf63195c44f84133fd66aef5e1702978015b21d299690336e
+COMPILED+AXIOM-AUDIT   FloodAsymmetryCommonKernel.lean                58f044b6ee908ba345dc57aa4637c6cfea4fa25ce9ff32a69de58ec6c8dc0929
+COMPILED+AXIOM-AUDIT   FloodAsymmetryCoordinates.lean                 82fed36b88fe078216381182e76481d9238bd31e6441106d6c0605c5e20104c9
+COMPILED+AXIOM-AUDIT   FloodAsymmetryExteriorOperator.lean            bb92ffcbc24f71fede7a5b0e7f54c16bf3d7f9cba88e30482fcc9a9f4d284188
+COMPILED+AXIOM-AUDIT   FloodAsymmetryFiberCount.lean                  4c7d9dfe9329547cacda7811ebf76669abbf58a63da9f11e3e78d154b387952c
+COMPILED+AXIOM-AUDIT   FloodAsymmetryFiberCover.lean                  876b898030ad5edafe15a1aa82cc129f8ca9dae37a96adee6d979061bd79b643
+COMPILED+AXIOM-AUDIT   FloodAsymmetryFibreResponseCounts.lean         41ef3bd8542551b4f8f1583c6ea781d96b2e66ecd56eb63ba75d66b135185d3e
+COMPILED+AXIOM-AUDIT   FloodAsymmetryOppositeGram.lean                918298d862b90b83c133024d1ba70d405c1a80a88fbf9a63d59d86efccd8289a
+COMPILED+AXIOM-AUDIT   FloodAsymmetryPrismBound.lean                  6c9fe25b271b17c6cbe49077d945111fdfc1818e3e5584f5769be235e0563673
+COMPILED+AXIOM-AUDIT   FloodAsymmetryRankReduction.lean               3ffb04995d79226b26b46584dd4bffccbb054d93d1a9d886570d367d500e3402
+COMPILED+AXIOM-AUDIT   FloodAsymmetryRootFrame.lean                   12cee20da09b4ff91327864dd78a6228a5447a37fcea53e2734436e707684b12
+COMPILED+AXIOM-AUDIT   FloodAsymmetryThreeTriangles.lean              260465b4de0b4b0d5837d88b819e35df6b310e80ed26f23b67106a48a8a58f01
+COMPILED+AXIOM-AUDIT   FloodBlocks.lean                               7a9a8199f130297f17c63ac39c81f96fdc30db4484ea58bff452e4334797855b
+COMPILED+AXIOM-AUDIT   FloodBlocksN.lean                              2262b67a133400ac87dbe93f29e66b88f56ab829df04024381f93fb1a48d8953
+COMPILED+AXIOM-AUDIT   FloodBridges.lean                              8de789cc75a7b147db10a52ee91876fc6758677df085daf8a486faa73bd4ef11
+COMPILED               FloodC5.lean                                   3db8c9350a348d301da8e51c3c2eea2ac5ca9ee370f0523f8702fa87a4b60612
+COMPILED               FloodCellStructures.lean                       f16c1bea711980baac33f3ff94cf8bfc61368ecc6f1e5b47ecf9f51bf1bd0f67
+COMPILED               FloodCensusCounts.lean                         aad0ca1abe68a9f76cffa822e8f282fcabe57aa32fd276eaf8f2d6fb03a698c9
+COMPILED               FloodCensusMaster.lean                         0d1d587f9a25eb7cb44460488208b5db1376bfb7b5f329b029dfbe58aa84b3ae
+COMPILED+AXIOM-AUDIT   FloodCharacterBlocks.lean                      6d397f51ca8332193ff62fd2e7628bc138944b1914a6c3e46c4c46cafb9220a6
+COMPILED+AXIOM-AUDIT   FloodCharacterSpectrum.lean                    b5c1649bc57a4ca5b5aab918272accc05c6970f8fddfe23453b3db49038ea936
+COMPILED               FloodClassKills.lean                           acbe2fbe1aed35c639af81b72b6e717b0f75c4743a27759b5f6a43231a7403ac
+COMPILED               FloodClosure.lean                              91ec25d6863c30aa3f9c7cc9297ef80895cfbf3d98b051bca52ede73931ef7f3
+COMPILED               FloodComposition.lean                          ab8a2787863662514b18262c2fcd6f600a1dd1e259afb14399b7c96ecb4f40c7
+COMPILED               FloodCompositionGroup.lean                     8e48fa54bd649a160b6d8bb6bbd2d27f6d2601b0cff975fb24fb492d53b8285f
+COMPILED+AXIOM-AUDIT   FloodCompression.lean                          66bf9d1918105f09803f3c5cbbf50c177300751c87b77e516b3af2f73b644685
+COMPILED               FloodCoreChords.lean                           0c2c762f123ab2d470b82f19170c0342444e43d4fe2c4635f756cebcfdeb9bb8
+COMPILED+AXIOM-AUDIT   FloodCyclicGraph.lean                          b89d282725d027482583d2998a4cf48fed8896355c6f2f8169a3faf8ac57cddc
+COMPILED+AXIOM-AUDIT   FloodDoubleTriangle.lean                       52f0655e4b9c65b3f2b101e49bdb00ce8879005fd0b90fe3212dd3f517ed3756
+COMPILED               FloodF1Absorption.lean                         080424f288d920ae5f02717d59306bd78f30aace18924298c22c1ccaa45696fd
+COMPILED               FloodF1Base.lean                               b28c070ec3cebe5f79ac9781b7dc658ba60c7a575e6b8c0021b0c054d8bbef44
+COMPILED+AXIOM-AUDIT   FloodGraphFoundation.lean                      8fedc164fe34b062c24e87b34bb2a9d00d6cb6137592bdd7fd073bd26f596165
+COMPILED+AXIOM-AUDIT   FloodGraphProjectors.lean                      6ec463322d4e80cb5e2b91fbf1dd57a990f85f19ec87827fb087c73e549cd4a1
+COMPILED+AXIOM-AUDIT   FloodHarmonic.lean                             4f6bc44e28025ca3a9c825ef7bd11e017c9e79d75d0017c32cfb9079f43cd9a5
+COMPILED               FloodInvolution.lean                           fe50ebd971b54c1492f6d53c460f2c2af84fe0dd7d0aa1676b23180cd1389d42
+COMPILED+AXIOM-AUDIT   FloodKernelStrike.lean                         feb6563a94a0ead39555c3327a09248c89e9d6300a5405027adf33b351604523
+COMPILED+AXIOM-AUDIT   FloodLabelMatching.lean                        be3fb6fe067bbbeb7eecbd994d9e7154ceaeb763fcd4b7f0532e69eab6299bec
+COMPILED+AXIOM-AUDIT   FloodLabelMatchingBridge.lean                  cd78a856291c1173f080c6c7ab35fdbf52a70c0bf3f56060368d43225856e7ae
+COMPILED               FloodLightTriangle.lean                        b1f489ae2cdaf817a49458f456d58191ac4b5e55559725378255927c7194d5c5
+COMPILED               FloodMoments.lean                              1914db7ddc118cb9a40540f0e71bc263637529972f1b5b6b5bdbbc64ced492e8
+COMPILED               FloodNearStar.lean                             4f8e349fe4c12c0b2bed09b84ffef886cab56db0df207b6ef5b949b78746b6fa
+COMPILED               FloodNearStarSpectrum.lean                     82a7a1cb4fcd52e05e84a852292a5f08f00c6aa6bfea6bcefc0b9d30041dcf2f
+COMPILED               FloodNearStarSubsystem.lean                    759c4182def39768efb9b1533e8ccd119d1e5d44017b54785f4971d6c94531c3
+COMPILED+AXIOM-AUDIT   FloodNewCell29.lean                            470ff7f878b247730816dbc3dc3df835c2217ef37955b1291d3a63b625c06dea
+COMPILED+AXIOM-AUDIT   FloodNewEmpty.lean                             7d6a90fd76cbc53e94ef00b2f5df42dee7f4db841d72ae85c51a5955b7de4b1b
+COMPILED+AXIOM-AUDIT   FloodNewEmptyPhases.lean                       878fcbb28e476b79a21db3b4f0692fedb259d75bbab97a9929416dec346bd6ea
+COMPILED+AXIOM-AUDIT   FloodNewEmptySingleton.lean                    663516d4656187f892e9d820abe2ce5a5984150d7679ca2f1d8439aad99815ad
+COMPILED+AXIOM-AUDIT   FloodNewF1.lean                                5e15554148a6d6750544c38151b88e6e3cbc91b25b034ef8731088b32c68cb0e
+COMPILED+AXIOM-AUDIT   FloodNewFlags.lean                             4833f03d2f51142f6459142a393cd28c4682292bac141887478cf93be035ee47
+COMPILED+AXIOM-AUDIT   FloodNewP1.lean                                6c47236142c740a3dc60f07c2d8f98b48c10e2e96594413fbb68a57a41880d49
+COMPILED+AXIOM-AUDIT   FloodNewP1Hub.lean                             6a0b21f4125a152435060afee79ee0f03306679c3ff6ae0acffc4bca412726dc
+COMPILED+AXIOM-AUDIT   FloodNewP1Pairs.lean                           4c4281dbffd6272ae896bc8fc4cd0b36e0feb21b9de5dcba84f57d505570b3cf
+COMPILED+AXIOM-AUDIT   FloodNewPrismProfiles.lean                     e208dc64185c93e649277c5120d10b756851103c02323182b72c832435959e2d
+COMPILED+AXIOM-AUDIT   FloodNewSkeleton.lean                          39c2a07e60ff97948d02cd86d86315cc3e2e3d9239278b2d7db8972c36cf25ee
+COMPILED               FloodNo3Rigidity.lean                          84abb776edee328f851632ea804c126f94339fb2b5401cf99dc0325c05b8cc77
+COMPILED+AXIOM-AUDIT   FloodOrbitQuotient.lean                        e5b6a2ddf732fd4c4dfc64f948b899e27d00694c90fdd383c66442ba2fcd94b1
+COMPILED               FloodP2Blocks.lean                             8e74e3b3f5f55add4f99db62f39043598f4648d5066543b0a501e9e19040bc38
+COMPILED               FloodPairFloors.lean                           b0d4741890c2ae4a08e08ffb94233bd4417faf39dfe63e943c101117e8323887
+COMPILED               FloodParityPort.lean                           bc356cda63b1054db19c63d66cf34a4563715ea317a6585672f5fba5cb855a59
+STACK/MEMORY           FloodPrism.lean                                26e6eaf083ba039b038a2f279e66157e980162c45033efc3d8d22362a5ce4043
+COMPILED+AXIOM-AUDIT   FloodQuotientProjectors.lean                   efc82b1201fbcc8515ce9d975bda4d37d34a80960daeb63c656672393a80ab68
+COMPILED               FloodRound29.lean                              018bdffc3e385766585b87374e1e5a37a432fa28e60c19889df90c92af6b9207
+COMPILED               FloodS1Kill.lean                               f631865bcc13fbb8fdc50b53cb74fec2e94c78c1992e498f14f2855e9873e25b
+COMPILED               FloodS2Kill.lean                               95974981fd49a4baefcacc696738b5e1aac38e8793c2913ab2d91e15242ba330
+COMPILED               FloodSecondMoment.lean                         15923bedfbf1876280ee1859908b23cb52a07e26a3a4c220df3642b37287fdac
+COMPILED               FloodSignCounting.lean                         c821545a7d1c614713b5cf93cc5446ed5596b0e90e010fc757ad8d38656b41a0
+COMPILED+AXIOM-AUDIT   FloodSpectralCount.lean                        8b608621ce80469403c975eab6f9e7cb6e4e34a049afedf0eaaa6522d4c22179
+COMPILED               FloodSpectrumCore.lean                         3b2342df2d45a5989bea9064890678005658e69b53b58093dcd1d63983e78f8f
+COMPILED+AXIOM-AUDIT   FloodT27Arithmetic.lean                        e5cda48cd6dccbeb6e6af3dda405f25505c89bdea28a05f2d41c96a055053a3c
+SOURCE-ERROR           FloodT27DegreeMoments.lean                     fcfa8d8b2436e71399e541fb145b4a16c9e47cfbf4515dc21406c7138043e8f1
+SOURCE-ERROR           FloodT27LocalFrame.lean                        8d0e2200716d42c65a07418634e567ba891b6abf605ef61650959accd34b0dc1
+COMPILED+AXIOM-AUDIT   FloodT27Matrices.lean                          5442aaa9dbb47802078ab6582159d04bb486aa00105ae2cfd8d452c6cec39918
+COMPILED+AXIOM-AUDIT   FloodT27PositiveBlocks.lean                    3bfbea4bf12de8429d8ef85dea7eff186370c6874716066e8ea1faabda650816
+SOURCE-ERROR           FloodT27QuotientRows.lean                      5f088af8adc2c87bb1af97caaba15bb75c87b95d9eb62223cc0ba434625fcb7d
+COMPILED               FloodT27RankTransfer.lean                      1f1bfa59abd7b2e7436da30f8d5fc8e4bd4dd9c8f24285ac50e0438f674eca99
+COMPILED+AXIOM-AUDIT   FloodT27SamePart.lean                          2f1d9d13e962e29b6763ea62945a187f091d5e016a0c007e70ee2d711bd73ab1
+COMPILED+AXIOM-AUDIT   FloodWLaw.lean                                 2d73d0dc3fe1cae92ddf52d7f22867df789b49ac2dde8d9b709c0cdbdd5f941d

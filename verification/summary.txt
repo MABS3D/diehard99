@@ -1,4 +1,4 @@
 Lean (version 4.32.2, x86_64-unknown-linux-gnu, commit f3b06c705e6c85f5314019d5d3baab0fec5b580c, Release)
-Verified 25 source modules.
-AXIOM-AUDIT-OK: 516 declarations (450 theorems including auxiliaries); only propext, Classical.choice, Quot.sound allowed
+Verified 44 source modules.
+AXIOM-AUDIT-OK: 7153 declarations (6142 theorems including auxiliaries); only propext, Classical.choice, Quot.sound allowed
 Scope: statements in the listed modules, not unformalized graph bridges.

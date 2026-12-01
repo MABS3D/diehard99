@@ -21,13 +21,11 @@ q_G(v) = |Dv|² + 3|v|² ≥ 9|v|² + 3|v|² = 12|v|². Squeeze: |Mv|² = 0 and
 |Dv|² = 9|v|² exactly, so Cauchy–Schwarz holds with EQUALITY, and the
 equality case (cs_eq) forces Dv collinear with v: Dv = 3v.
 
-Self-contained: imports Mathlib only. Helper lemmas dot_expand,
-dot_self_nonneg, qG_split, cs_dot are copied VERBATIM from the
-already-verified FloodBridges.lean. Everything is stated over general n.
+The dot-product estimates come from FloodBridges and apply in every dimension.
 Zero sorry, zero new axioms.
 -/
 
-import Mathlib
+import FloodBridges
 
 open Matrix
 
@@ -35,38 +33,29 @@ namespace FloodKernelStrike
 
 variable {n : ℕ}
 
-/-! ### Helpers copied verbatim from FloodBridges.lean (already verified) -/
+/-! ### Dot-product estimates -/
 
 /-- Self-dot expansion on a two-vector combination. -/
 theorem dot_expand (u w : Fin n → ℝ) (a b : ℝ) :
     (a • u + b • w) ⬝ᵥ (a • u + b • w)
-      = a ^ 2 * (u ⬝ᵥ u) + 2 * (a * b) * (u ⬝ᵥ w) + b ^ 2 * (w ⬝ᵥ w) := by
-  simp only [dotProduct_add, add_dotProduct, dotProduct_smul, smul_dotProduct,
-             smul_eq_mul, dotProduct_comm w u]
-  ring
+      = a ^ 2 * (u ⬝ᵥ u) + 2 * (a * b) * (u ⬝ᵥ w) + b ^ 2 * (w ⬝ᵥ w) :=
+  FloodBridges.dot_expand u w a b
 
 /-- Nonnegativity of the self dot product over ℝ. -/
-theorem dot_self_nonneg (v : Fin n → ℝ) : 0 ≤ v ⬝ᵥ v := by
-  simpa [dotProduct] using
-    Finset.sum_nonneg (fun i _ => mul_self_nonneg (v i))
+theorem dot_self_nonneg (v : Fin n → ℝ) : 0 ≤ v ⬝ᵥ v :=
+  FloodBridges.dot_self_nonneg v
 
 /-- v ⬝ᵥ (G *ᵥ v) = |Dv|² + v ⬝ᵥ (D *ᵥ v) for G = D² + D, D symmetric. -/
 theorem qG_split (D : Matrix (Fin n) (Fin n) ℝ) (hD : D.IsSymm)
     (v : Fin n → ℝ) :
     v ⬝ᵥ ((D * D + D) *ᵥ v)
-      = (D *ᵥ v) ⬝ᵥ (D *ᵥ v) + v ⬝ᵥ (D *ᵥ v) := by
-  have hDe : Dᵀ = D := hD
-  rw [add_mulVec, dotProduct_add, ← mulVec_mulVec]
-  congr 1
-  rw [dotProduct_mulVec]
-  congr 1
-  rw [← vecMul_transpose, hDe]
+      = (D *ᵥ v) ⬝ᵥ (D *ᵥ v) + v ⬝ᵥ (D *ᵥ v) :=
+  FloodBridges.qG_split D hD v
 
 /-- Cauchy–Schwarz for the dot product. -/
 theorem cs_dot (u v : Fin n → ℝ) :
-    (u ⬝ᵥ v) ^ 2 ≤ (u ⬝ᵥ u) * (v ⬝ᵥ v) := by
-  have h := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ u v
-  simpa [dotProduct, pow_two] using h
+    (u ⬝ᵥ v) ^ 2 ≤ (u ⬝ᵥ u) * (v ⬝ᵥ v) :=
+  FloodBridges.cs_dot u v
 
 /-! ### Theorem 1: the Cauchy–Schwarz EQUALITY case forces collinearity -/
 

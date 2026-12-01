@@ -25,7 +25,7 @@ D = A + 2B.
 No sorry, no native_decide, standard axioms only.
 -/
 
-import Mathlib
+import FloodBridges
 
 open Matrix Finset
 
@@ -242,23 +242,17 @@ theorem wave_shift_sum (l : ℕ) (hl : 3 ≤ l) :
   rw [hhalf, nsmul_eq_mul]
   ring
 
-/-! ### The Cauchy–Schwarz lift on 𝟙^⊥ (local rederivation) -/
+/-! ### The Cauchy–Schwarz lift on 𝟙^⊥ -/
 
 theorem cs_dot' {n : ℕ} (u v : Fin n → ℝ) :
-    (u ⬝ᵥ v) ^ 2 ≤ (u ⬝ᵥ u) * (v ⬝ᵥ v) := by
-  have h := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ u v
-  simpa [dotProduct, pow_two] using h
+    (u ⬝ᵥ v) ^ 2 ≤ (u ⬝ᵥ u) * (v ⬝ᵥ v) :=
+  FloodBridges.cs_dot u v
 
 theorem qG_split' {n : ℕ} (D : Matrix (Fin n) (Fin n) ℝ) (hD : D.IsSymm)
     (v : Fin n → ℝ) :
     v ⬝ᵥ ((D * D + D) *ᵥ v)
-      = (D *ᵥ v) ⬝ᵥ (D *ᵥ v) + v ⬝ᵥ (D *ᵥ v) := by
-  have hDe : Dᵀ = D := hD
-  rw [add_mulVec, dotProduct_add, ← mulVec_mulVec]
-  congr 1
-  rw [dotProduct_mulVec]
-  congr 1
-  rw [← vecMul_transpose, hDe]
+      = (D *ᵥ v) ⬝ᵥ (D *ᵥ v) + v ⬝ᵥ (D *ᵥ v) :=
+  FloodBridges.qG_split D hD v
 
 theorem rayleigh_cap {n : ℕ} (D : Matrix (Fin n) (Fin n) ℝ)
     (hD : D.IsSymm) (ones : Fin n → ℝ)
@@ -266,14 +260,8 @@ theorem rayleigh_cap {n : ℕ} (D : Matrix (Fin n) (Fin n) ℝ)
           v ⬝ᵥ ((D * D + D) *ᵥ v) ≤ 12 * (v ⬝ᵥ v))
     (v : Fin n → ℝ) (hv1 : ones ⬝ᵥ v = 0) (hs : 0 < v ⬝ᵥ v) :
     v ⬝ᵥ (D *ᵥ v) ≤ 3 * (v ⬝ᵥ v) := by
-  by_contra hcon
-  rw [not_le] at hcon
-  have hsplit := qG_split' D hD v
-  have hcs := cs_dot' v (D *ᵥ v)
-  have hGv := hG v hv1
-  nlinarith [hcs, hs, hcon, hGv, hsplit,
-             sq_nonneg (v ⬝ᵥ (D *ᵥ v) - 3 * (v ⬝ᵥ v)),
-             sq_nonneg (v ⬝ᵥ (D *ᵥ v) + 4 * (v ⬝ᵥ v))]
+  by_contra! hHigh
+  exact (not_lt_of_ge (hG v hv1)) (FloodBridges.high_vector_G D hD v hs hHigh)
 
 /-! ### THE CHORDLESS BAN -/
 

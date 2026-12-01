@@ -24,11 +24,10 @@ API layer: instantiated at the mathlib spectral theorem
 with the inner-product-to-dotProduct bridge for EuclideanSpace ℝ (Fin n)
 (EuclideanSpace.inner_eq_star_dotProduct + star_trivial + dotProduct_comm).
 
-`eigen_transfer` is copied verbatim from FloodBridges.lean so this file is
-self-contained (import Mathlib only). Zero sorry, zero new axioms.
+`eigen_transfer` comes from FloodBridges. Zero sorry, zero new axioms.
 -/
 
-import Mathlib
+import FloodBridges
 
 open Matrix
 
@@ -36,16 +35,14 @@ namespace FloodSpectralCount
 
 variable {n : ℕ}
 
-/-! ### Copied verbatim from FloodBridges -/
+/-! ### Eigenvalue transfer -/
 
 /-- If D v = θ v then (D² + D) v = (θ² + θ) v : the eigenvalue-transfer step
-θ² + θ = g of the Flood Spectrum Theorem. (Copied from FloodBridges.) -/
+θ² + θ = g of the Flood Spectrum Theorem. -/
 theorem eigen_transfer (D : Matrix (Fin n) (Fin n) ℝ) (v : Fin n → ℝ) (θ : ℝ)
     (h : D *ᵥ v = θ • v) :
-    (D * D + D) *ᵥ v = (θ ^ 2 + θ) • v := by
-  have h2 : (D * D) *ᵥ v = (θ ^ 2) • v := by
-    rw [← mulVec_mulVec, h, mulVec_smul, h, smul_smul, sq]
-  rw [add_mulVec, h2, h, ← add_smul]
+    (D * D + D) *ᵥ v = (θ ^ 2 + θ) • v :=
+  FloodBridges.eigen_transfer D v θ h
 
 /-! ### The scalar fact: outside the band [−4, 3], the G′-eigenvalue exceeds 12 -/
 

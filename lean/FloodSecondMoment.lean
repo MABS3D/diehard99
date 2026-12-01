@@ -90,99 +90,65 @@ theorem sum_sq_total {N : ℕ} (m : Fin N → ℤ)
   rw [h3, Finset.sum_add_distrib, h1, h2]
   norm_num
 
-/-! ### The per-cycle minima (CS floor + parity bump), instance by instance.
+/-! ### The per-cycle minima
 Only the sum constraint is needed for the lower bound — the size caps
 0 ≤ m ≤ 6 matter for attainability, not for the bound. -/
 
+/-- Sum the inequality `t ≤ t²` at the integer deviations `t = m i - q`.
+Choosing `q` as the floor of the block average gives the per-cycle bounds. -/
+private theorem sum_sq_ge_of_sum {b : ℕ} {total : ℤ} (m : Fin b → ℤ)
+    (hs : ∑ i, m i = total) (q : ℤ) :
+    (2 * q + 1) * total - (b : ℤ) * (q * (q + 1)) ≤ ∑ i, (m i)^2 := by
+  have point (x : ℤ) : (2 * q + 1) * x - q * (q + 1) ≤ x^2 := by
+    nlinarith [Int.le_self_sq (x - q)]
+  have h := Finset.sum_le_sum (s := Finset.univ) (fun i _ => point (m i))
+  rwa [Finset.sum_sub_distrib, ← Finset.mul_sum, hs, Finset.sum_const,
+    Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at h
+
 /-- μ = 48 over 12 blocks: ∑m² ≥ 192 (equal split 4¹²). -/
 theorem minsq_48_12 (m : Fin 12 → ℤ) (h : ∑ i, m i = 48) :
-    192 ≤ ∑ i, (m i)^2 := by
-  have hcs := cs_ones m
-  have hp := sum_sq_parity m
-  rw [h] at hcs hp
-  rw [Int.even_iff] at hp
-  norm_num at hcs
-  omega
+    192 ≤ ∑ i, (m i)^2 :=
+  sum_sq_ge_of_sum m h 4
 
 /-- μ = 24 over 6 blocks: ∑m² ≥ 96 (equal split 4⁶). -/
 theorem minsq_24_6 (m : Fin 6 → ℤ) (h : ∑ i, m i = 24) :
-    96 ≤ ∑ i, (m i)^2 := by
-  have hcs := cs_ones m
-  have hp := sum_sq_parity m
-  rw [h] at hcs hp
-  rw [Int.even_iff] at hp
-  norm_num at hcs
-  omega
+    96 ≤ ∑ i, (m i)^2 :=
+  sum_sq_ge_of_sum m h 4
 
 /-- μ = 22 over 6 blocks: ∑m² ≥ 82 (CS floor 81, parity bumps to 82). -/
 theorem minsq_22_6 (m : Fin 6 → ℤ) (h : ∑ i, m i = 22) :
-    82 ≤ ∑ i, (m i)^2 := by
-  have hcs := cs_ones m
-  have hp := sum_sq_parity m
-  rw [h] at hcs hp
-  rw [Int.even_iff] at hp
-  norm_num at hcs
-  omega
+    82 ≤ ∑ i, (m i)^2 :=
+  sum_sq_ge_of_sum m h 3
 
 /-- μ = 18 over 6 blocks: ∑m² ≥ 54 (equal split 3⁶). -/
 theorem minsq_18_6 (m : Fin 6 → ℤ) (h : ∑ i, m i = 18) :
-    54 ≤ ∑ i, (m i)^2 := by
-  have hcs := cs_ones m
-  have hp := sum_sq_parity m
-  rw [h] at hcs hp
-  rw [Int.even_iff] at hp
-  norm_num at hcs
-  omega
+    54 ≤ ∑ i, (m i)^2 :=
+  sum_sq_ge_of_sum m h 3
 
 /-- μ = 18 over 5 blocks: ∑m² ≥ 66 (CS floor 65, parity bumps to 66). -/
 theorem minsq_18_5 (m : Fin 5 → ℤ) (h : ∑ i, m i = 18) :
-    66 ≤ ∑ i, (m i)^2 := by
-  have hcs := cs_ones m
-  have hp := sum_sq_parity m
-  rw [h] at hcs hp
-  rw [Int.even_iff] at hp
-  norm_num at hcs
-  omega
+    66 ≤ ∑ i, (m i)^2 :=
+  sum_sq_ge_of_sum m h 3
 
 /-- μ = 10 over 4 blocks: ∑m² ≥ 26 (CS floor 25, parity bumps to 26). -/
 theorem minsq_10_4 (m : Fin 4 → ℤ) (h : ∑ i, m i = 10) :
-    26 ≤ ∑ i, (m i)^2 := by
-  have hcs := cs_ones m
-  have hp := sum_sq_parity m
-  rw [h] at hcs hp
-  rw [Int.even_iff] at hp
-  norm_num at hcs
-  omega
+    26 ≤ ∑ i, (m i)^2 :=
+  sum_sq_ge_of_sum m h 2
 
 /-- μ = 4 over 3 blocks: ∑m² ≥ 6 (CS floor 6 = 2² + 1 + 1). -/
 theorem minsq_4_3 (m : Fin 3 → ℤ) (h : ∑ i, m i = 4) :
-    6 ≤ ∑ i, (m i)^2 := by
-  have hcs := cs_ones m
-  have hp := sum_sq_parity m
-  rw [h] at hcs hp
-  rw [Int.even_iff] at hp
-  norm_num at hcs
-  omega
+    6 ≤ ∑ i, (m i)^2 :=
+  sum_sq_ge_of_sum m h 1
 
 /-- μ = 2 over 3 blocks: ∑m² ≥ 2. -/
 theorem minsq_2_3 (m : Fin 3 → ℤ) (h : ∑ i, m i = 2) :
-    2 ≤ ∑ i, (m i)^2 := by
-  have hcs := cs_ones m
-  have hp := sum_sq_parity m
-  rw [h] at hcs hp
-  rw [Int.even_iff] at hp
-  norm_num at hcs
-  omega
+    2 ≤ ∑ i, (m i)^2 :=
+  sum_sq_ge_of_sum m h 0
 
 /-- μ = 1 over 3 blocks: ∑m² ≥ 1. -/
 theorem minsq_1_3 (m : Fin 3 → ℤ) (h : ∑ i, m i = 1) :
-    1 ≤ ∑ i, (m i)^2 := by
-  have hcs := cs_ones m
-  have hp := sum_sq_parity m
-  rw [h] at hcs hp
-  rw [Int.even_iff] at hp
-  norm_num at hcs
-  omega
+    1 ≤ ∑ i, (m i)^2 :=
+  sum_sq_ge_of_sum m h 0
 
 /-! ### Rigidity: the equality cases -/
 

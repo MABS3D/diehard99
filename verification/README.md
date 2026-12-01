@@ -1,10 +1,21 @@
 # Verification
 
-The archived [result](summary.txt) and [SHA-256 hashes](source-sha256.json)
-cover **25 Lean modules**: 516 declarations, including 450 theorem
-declarations with generated auxiliaries. The 37 historical modules are
-outside this audit. Only `propext`, `Classical.choice` and `Quot.sound`
-are used.
+On 1 December 2026, Lean 4.32.2 compiled 73 of the 77 source files. The
+deductive suite checked 44 modules and audited 7,153 declarations, including
+6,142 theorems counted with generated auxiliaries. The audit allowed only
+`propext`, `Classical.choice` and `Quot.sound`. [Audit result](summary.txt) ·
+[SHA-256 hashes of the audited sources](source-sha256.json)
+
+The cleanup reduced the 77-file working tree from 66,035 to 65,671 lines.
+The before-and-after comparison matched 3,898 declaration types, including
+2,977 theorems. It also checked 882 definition bodies.
+[Compatibility check](consolidation-api.log)
+
+`FloodT27DegreeMoments`, `FloodT27LocalFrame` and `FloodT27QuotientRows`
+reproduced the same errors before and after the cleanup.
+The historical `FloodPrism` proof exhausted the default stack. The retry with a
+larger stack was stopped after its resident memory peaked at 21.6 GiB.
+[Results and SHA-256 hashes for all 77 files](lean-deduplication-2026-12-01.log)
 
 ## Setup
 

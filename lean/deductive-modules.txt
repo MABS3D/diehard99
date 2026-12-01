@@ -1,4 +1,4 @@
-# September deductive proofs. Dependencies are resolved by the runner.
+# Deductive Lean modules. Dependencies are resolved by the runner.
 FloodGraphFoundation
 FloodOrbitQuotient
 FloodCyclicGraph
@@ -24,3 +24,24 @@ FloodT27Arithmetic
 FloodT27Matrices
 FloodT27PositiveBlocks
 FloodT27SamePart
+FloodAsymmetryCoordinates
+FloodAsymmetryRootFrame
+FloodAsymmetryFiberCover
+FloodAsymmetryExteriorOperator
+FloodAsymmetryThreeTriangles
+FloodAsymmetryRankReduction
+FloodAsymmetryFiberCount
+FloodAsymmetryOppositeGram
+FloodAsymmetryCommonKernel
+FloodAsymmetryFibreResponseCounts
+FloodAsymmetryPrismBound
+
+# Matrix forms, block identities and their consequences.
+FloodBridges
+FloodCompression
+FloodKernelStrike
+FloodHarmonic
+FloodSpectralCount
+FloodBlocksN
+FloodBlocks
+FloodWLaw

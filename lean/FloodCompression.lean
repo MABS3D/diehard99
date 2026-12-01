@@ -27,13 +27,10 @@ bound (⊥𝟙 vectors obey the Rayleigh-12 bound for G′ = D² + D):
 4. `det3_nonneg_from_quotient` — composed with the quotient identity
    D² + D = 6J + 12I − MᵀM as the sole mathematical input.
 
-Self-contained: imports Mathlib only. The engine (q, bl, bl_comm,
-q_expand, dot_expand, dot_self_nonneg, qG_split, cs_dot, high_vector_G,
-entanglement_unconditional, quotient_gives_G_bound) is copied VERBATIM
-from FloodBridges.lean, re-homed in namespace FloodCompression.
+The quadratic-form estimates below use the proofs in FloodBridges.
 -/
 
-import Mathlib
+import FloodBridges
 
 open Matrix
 
@@ -41,7 +38,7 @@ namespace FloodCompression
 
 variable {n : ℕ}
 
-/-! ### Verbatim engine from FloodBridges.lean -/
+/-! ### Quadratic forms and bounds from FloodBridges -/
 
 /-- Quadratic form of a matrix. -/
 def q (X : Matrix (Fin n) (Fin n) ℝ) (v : Fin n → ℝ) : ℝ := v ⬝ᵥ (X *ᵥ v)
@@ -51,67 +48,47 @@ def bl (X : Matrix (Fin n) (Fin n) ℝ) (u w : Fin n → ℝ) : ℝ := u ⬝ᵥ 
 
 /-- Symmetry of the bilinear form for symmetric X. -/
 theorem bl_comm (X : Matrix (Fin n) (Fin n) ℝ) (hX : X.IsSymm)
-    (u w : Fin n → ℝ) : bl X u w = bl X w u := by
-  have hXe : Xᵀ = X := hX
-  unfold bl
-  rw [dotProduct_mulVec, ← hXe, vecMul_transpose, dotProduct_comm, hXe]
+    (u w : Fin n → ℝ) : bl X u w = bl X w u :=
+  FloodBridges.bl_comm X hX u w
 
 /-- Expansion of the quadratic form on a 2-dim combination. -/
 theorem q_expand (X : Matrix (Fin n) (Fin n) ℝ) (hX : X.IsSymm)
     (u w : Fin n → ℝ) (a b : ℝ) :
     q X (a • u + b • w)
-      = a ^ 2 * q X u + 2 * (a * b) * bl X u w + b ^ 2 * q X w := by
-  have hsym : w ⬝ᵥ (X *ᵥ u) = u ⬝ᵥ (X *ᵥ w) := bl_comm X hX w u
-  unfold q bl
-  simp only [mulVec_add, mulVec_smul, dotProduct_add, add_dotProduct,
-             dotProduct_smul, smul_dotProduct, smul_eq_mul]
-  rw [hsym]
-  ring
+      = a ^ 2 * q X u + 2 * (a * b) * bl X u w + b ^ 2 * q X w :=
+  FloodBridges.q_expand X hX u w a b
 
 /-- Self-dot expansion on a two-vector combination. -/
 theorem dot_expand (u w : Fin n → ℝ) (a b : ℝ) :
     (a • u + b • w) ⬝ᵥ (a • u + b • w)
-      = a ^ 2 * (u ⬝ᵥ u) + 2 * (a * b) * (u ⬝ᵥ w) + b ^ 2 * (w ⬝ᵥ w) := by
-  simp only [dotProduct_add, add_dotProduct, dotProduct_smul, smul_dotProduct,
-             smul_eq_mul, dotProduct_comm w u]
-  ring
+      = a ^ 2 * (u ⬝ᵥ u) + 2 * (a * b) * (u ⬝ᵥ w) + b ^ 2 * (w ⬝ᵥ w) :=
+  FloodBridges.dot_expand u w a b
 
 /-- Nonnegativity of the self dot product over ℝ. -/
-theorem dot_self_nonneg (v : Fin n → ℝ) : 0 ≤ v ⬝ᵥ v := by
-  simpa [dotProduct] using
-    Finset.sum_nonneg (fun i _ => mul_self_nonneg (v i))
+theorem dot_self_nonneg (v : Fin n → ℝ) : 0 ≤ v ⬝ᵥ v :=
+  FloodBridges.dot_self_nonneg v
 
 /-- v ⬝ᵥ (G *ᵥ v) = |Dv|² + v ⬝ᵥ (D *ᵥ v) for G = D² + D, D symmetric. -/
 theorem qG_split (D : Matrix (Fin n) (Fin n) ℝ) (hD : D.IsSymm)
     (v : Fin n → ℝ) :
     v ⬝ᵥ ((D * D + D) *ᵥ v)
-      = (D *ᵥ v) ⬝ᵥ (D *ᵥ v) + v ⬝ᵥ (D *ᵥ v) := by
-  have hDe : Dᵀ = D := hD
-  rw [add_mulVec, dotProduct_add, ← mulVec_mulVec]
-  congr 1
-  rw [dotProduct_mulVec]
-  congr 1
-  rw [← vecMul_transpose, hDe]
+      = (D *ᵥ v) ⬝ᵥ (D *ᵥ v) + v ⬝ᵥ (D *ᵥ v) :=
+  FloodBridges.qG_split D hD v
 
 /-- Cauchy–Schwarz for the dot product. -/
 theorem cs_dot (u v : Fin n → ℝ) :
-    (u ⬝ᵥ v) ^ 2 ≤ (u ⬝ᵥ u) * (v ⬝ᵥ v) := by
-  have h := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ u v
-  simpa [dotProduct, pow_two] using h
+    (u ⬝ᵥ v) ^ 2 ≤ (u ⬝ᵥ u) * (v ⬝ᵥ v) :=
+  FloodBridges.cs_dot u v
 
 /-- The lift: a vector strictly above the Rayleigh-3 line for D sits strictly
 above the Rayleigh-12 line for G = D² + D. Pure Cauchy–Schwarz. -/
 theorem high_vector_G (D : Matrix (Fin n) (Fin n) ℝ) (hD : D.IsSymm)
     (v : Fin n → ℝ) (hs : 0 < v ⬝ᵥ v)
     (hv : 3 * (v ⬝ᵥ v) < v ⬝ᵥ (D *ᵥ v)) :
-    12 * (v ⬝ᵥ v) < v ⬝ᵥ ((D * D + D) *ᵥ v) := by
-  rw [qG_split D hD v]
-  have hcs : (v ⬝ᵥ (D *ᵥ v)) ^ 2 ≤ (v ⬝ᵥ v) * ((D *ᵥ v) ⬝ᵥ (D *ᵥ v)) :=
-    cs_dot v (D *ᵥ v)
-  nlinarith [hcs, hs, hv, sq_nonneg (v ⬝ᵥ (D *ᵥ v) - 3 * (v ⬝ᵥ v)),
-             sq_nonneg (v ⬝ᵥ (D *ᵥ v) + 4 * (v ⬝ᵥ v))]
+    12 * (v ⬝ᵥ v) < v ⬝ᵥ ((D * D + D) *ᵥ v) :=
+  FloodBridges.high_vector_G D hD v hs hv
 
-/-- THE UNCONDITIONAL ENTANGLEMENT THEOREM (verbatim from FloodBridges). -/
+/-- THE UNCONDITIONAL ENTANGLEMENT THEOREM. -/
 theorem entanglement_unconditional
     (D : Matrix (Fin n) (Fin n) ℝ) (hD : D.IsSymm)
     (ones : Fin n → ℝ)
@@ -120,89 +97,19 @@ theorem entanglement_unconditional
     (u w : Fin n → ℝ)
     (hu : 3 * (u ⬝ᵥ u) < u ⬝ᵥ (D *ᵥ u)) :
     (u ⬝ᵥ (D *ᵥ u) - 3 * (u ⬝ᵥ u)) * (w ⬝ᵥ (D *ᵥ w) - 3 * (w ⬝ᵥ w))
-      ≤ (u ⬝ᵥ (D *ᵥ w) - 3 * (u ⬝ᵥ w)) ^ 2 := by
-  by_contra hcon
-  rw [not_le] at hcon
-  set A := u ⬝ᵥ (D *ᵥ u) - 3 * (u ⬝ᵥ u) with hA
-  set B := u ⬝ᵥ (D *ᵥ w) - 3 * (u ⬝ᵥ w) with hB
-  set C := w ⬝ᵥ (D *ᵥ w) - 3 * (w ⬝ᵥ w) with hC
-  have hApos : 0 < A := by rw [hA]; linarith
-  have hdet : B ^ 2 < A * C := hcon
-  have hexp : ∀ a b : ℝ,
-      (a • u + b • w) ⬝ᵥ (D *ᵥ (a • u + b • w))
-        - 3 * ((a • u + b • w) ⬝ᵥ (a • u + b • w))
-      = a ^ 2 * A + 2 * (a * b) * B + b ^ 2 * C := by
-    intro a b
-    have h1 := q_expand D hD u w a b
-    have h2 := dot_expand u w a b
-    unfold q bl at h1
-    rw [h1, h2, hA, hB, hC]; ring
-  have hpt : ∀ a b : ℝ, (a ≠ 0 ∨ b ≠ 0) →
-      0 < a ^ 2 * A + 2 * (a * b) * B + b ^ 2 * C := by
-    intro a b hab
-    rcases eq_or_ne b 0 with hb | hb
-    · subst hb
-      have ha : a ≠ 0 := by tauto
-      have ha2 : 0 < a ^ 2 := by positivity
-      nlinarith
-    · have hb2 : 0 < b ^ 2 := by positivity
-      nlinarith [sq_nonneg (a * A + b * B), mul_pos hb2 (sub_pos.mpr hdet)]
-  -- the ⊥𝟙 witness in span(u, w)
-  set a0 := ones ⬝ᵥ w with ha0
-  set b0 := -(ones ⬝ᵥ u) with hb0
-  by_cases hz : a0 = 0 ∧ b0 = 0
-  · -- u itself is ⊥ ones
-    have hu1 : ones ⬝ᵥ u = 0 := by
-      have := hz.2; rw [hb0] at this; linarith
-    have hnn := dot_self_nonneg u
-    have hs : 0 < u ⬝ᵥ u := by
-      rcases eq_or_lt_of_le hnn with h0 | h; swap; · exact h
-      exfalso
-      have hu0 : u = 0 := dotProduct_self_eq_zero.mp h0.symm
-      rw [hu0] at hA
-      simp at hA
-      rw [hA] at hApos
-      exact lt_irrefl 0 hApos
-    exact absurd (hG u hu1) (not_le.mpr (high_vector_G D hD u hs hu))
-  · have hab : a0 ≠ 0 ∨ b0 ≠ 0 := by tauto
-    have hperp : ones ⬝ᵥ (a0 • u + b0 • w) = 0 := by
-      rw [dotProduct_add, dotProduct_smul, dotProduct_smul]
-      simp only [smul_eq_mul]
-      rw [ha0, hb0]; ring
-    have hqpos : 0 < (a0 • u + b0 • w) ⬝ᵥ (D *ᵥ (a0 • u + b0 • w))
-        - 3 * ((a0 • u + b0 • w) ⬝ᵥ (a0 • u + b0 • w)) := by
-      rw [hexp a0 b0]; exact hpt a0 b0 hab
-    have hnn := dot_self_nonneg (a0 • u + b0 • w)
-    have hs0 : 0 < (a0 • u + b0 • w) ⬝ᵥ (a0 • u + b0 • w) := by
-      rcases eq_or_lt_of_le hnn with h0 | h; swap; · exact h
-      exfalso
-      have hv0 : (a0 • u + b0 • w) = 0 := dotProduct_self_eq_zero.mp h0.symm
-      rw [hv0] at hqpos
-      simp at hqpos
-    have h3 : 3 * ((a0 • u + b0 • w) ⬝ᵥ (a0 • u + b0 • w))
-        < (a0 • u + b0 • w) ⬝ᵥ (D *ᵥ (a0 • u + b0 • w)) := by linarith
-    exact absurd (hG _ hperp)
-      (not_le.mpr (high_vector_G D hD _ hs0 h3))
+      ≤ (u ⬝ᵥ (D *ᵥ w) - 3 * (u ⬝ᵥ w)) ^ 2 :=
+  FloodBridges.entanglement_unconditional D hD ones hG u w hu
 
 /-- The ⊥𝟙 bound follows from the quotient identity
-D² + D = 6J + 12I − MᵀM (verbatim from FloodBridges). -/
+D² + D = 6J + 12I − MᵀM. -/
 theorem quotient_gives_G_bound
     (D M J : Matrix (Fin n) (Fin n) ℝ) (ones : Fin n → ℝ)
     (hJ : ∀ v : Fin n → ℝ, J *ᵥ v = (ones ⬝ᵥ v) • ones)
     (hquot : D * D + D
       = (6 : ℝ) • J + (12 : ℝ) • (1 : Matrix (Fin n) (Fin n) ℝ) - Mᵀ * M) :
     ∀ v : Fin n → ℝ, ones ⬝ᵥ v = 0 →
-      v ⬝ᵥ ((D * D + D) *ᵥ v) ≤ 12 * (v ⬝ᵥ v) := by
-  intro v hv
-  have hMv : v ⬝ᵥ ((Mᵀ * M) *ᵥ v) = (M *ᵥ v) ⬝ᵥ (M *ᵥ v) := by
-    rw [← mulVec_mulVec, dotProduct_mulVec, vecMul_transpose]
-  have hMnn : 0 ≤ (M *ᵥ v) ⬝ᵥ (M *ᵥ v) := dot_self_nonneg _
-  rw [hquot, sub_mulVec, add_mulVec, smul_mulVec, smul_mulVec, hJ v, hv]
-  rw [dotProduct_sub, dotProduct_add]
-  simp only [zero_smul, smul_zero, dotProduct_smul, smul_eq_mul, one_mulVec,
-             dotProduct_zero, zero_add]
-  have : v ⬝ᵥ ((Mᵀ * M) *ᵥ v) ≥ 0 := hMv ▸ hMnn
-  linarith
+      v ⬝ᵥ ((D * D + D) *ᵥ v) ≤ 12 * (v ⬝ᵥ v) :=
+  FloodBridges.quotient_gives_G_bound D M J ones hJ hquot
 
 /-! ### The compression forms: shifted quadratic/bilinear form of D − 3I -/
 
